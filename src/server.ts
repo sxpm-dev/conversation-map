@@ -2,7 +2,7 @@ import {createServer as httpServer,type IncomingMessage,type ServerResponse} fro
 import {readFileSync,mkdirSync,writeFileSync,chmodSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,resolve} from 'node:path';
-import {homedir} from 'node:os';
+import {defaultDataDir,localDataDir} from './local.ts';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {Store} from './store.ts';
 import {CaptureRegistry} from './capture.ts';
@@ -71,14 +71,14 @@ export function createServer({dir,token,semanticExtractor}:{dir:string;token:str
  const timer=setInterval(()=>void captures.poll(),2000);timer.unref();server.on('close',()=>clearInterval(timer));return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const token=process.env.BRANCH_TOKEN??randomBytes(24).toString('hex');
- const port=Number(process.env.PORT??4731),dir=process.env.BRANCH_DATA??join(homedir(),'.branch-conversation');
- const modulePath=process.env.BRANCH_EXTRACTOR_MODULE;
+ const token=process.env.CTREE_TOKEN??process.env.BRANCH_TOKEN??randomBytes(24).toString('hex');
+ const port=Number(process.env.PORT??4731),dir=localDataDir();
+ const modulePath=process.env.CTREE_EXTRACTOR_MODULE??process.env.BRANCH_EXTRACTOR_MODULE;
  let semanticExtractor:SemanticExtractor|undefined;
- if(modulePath){const loaded=await import(pathToFileURL(resolve(modulePath)).href);if(typeof loaded.default!=='function')throw Error('BRANCH_EXTRACTOR_MODULE must export a default semantic extractor function');semanticExtractor=loaded.default}
+ if(modulePath){const loaded=await import(pathToFileURL(resolve(modulePath)).href);if(typeof loaded.default!=='function')throw Error('CTREE_EXTRACTOR_MODULE must export a default semantic extractor function');semanticExtractor=loaded.default}
  createServer({dir,token,semanticExtractor}).listen(port,'127.0.0.1',()=>{
-  const configDir=join(homedir(),'.branch-conversation');mkdirSync(configDir,{recursive:true,mode:0o700});
+  const configDir=defaultDataDir();mkdirSync(configDir,{recursive:true,mode:0o700});
   const connection=join(configDir,'connection.local');writeFileSync(connection,JSON.stringify({url:'http://127.0.0.1:'+port,token}),{mode:0o600});chmodSync(connection,0o600);
-  console.log('Branch Conversation: http://127.0.0.1:'+port+'/#'+token);
+  console.log('Conversation Tree: http://127.0.0.1:'+port+'/#'+token);
  });
 }

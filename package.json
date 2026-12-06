@@ -1,6 +1,6 @@
 {
-  "name": "branch-conversation",
-  "version": "0.1.0",
+  "name": "conversation-tree",
+  "version": "0.2.2",
   "type": "module",
   "private": true,
   "engines": {
@@ -17,16 +17,19 @@
     "dev": "vite --host 127.0.0.1",
     "cli": "node src/cli.ts",
     "mcp": "node src/mcp.ts",
-    "plugins:generate": "node src/plugin-config.ts",
+    "plugins:generate": "node scripts/build-plugins.mjs",
     "test:e2e": "playwright test",
     "pack:libraries": "npm run build && node scripts/pack-libraries.mjs",
-    "capture:site": "node scripts/capture-site.mjs"
+    "capture:site": "node scripts/capture-site.mjs",
+    "build:site": "node scripts/build-site-examples.mjs",
+    "pack:plugins": "npm run build && npm run plugins:generate"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.2",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",
     "vite": "^7.2.0"
@@ -34,9 +37,15 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@radix-ui/react-tooltip": "1.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "zod": "^4.6.7"
+  },
+  "homepage": "https://sxpm-dev.github.io/conversation-map/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sxpm-dev/conversation-map.git"
   }
 }

@@ -1,8 +1,10 @@
 import {join} from 'node:path';
 import {homedir} from 'node:os';
+import {existsSync} from 'node:fs';
 import {Store} from './store.ts';
 import {normalize,extract,continuation,type GraphEvent} from '../packages/core/src/index.ts';
-export const localDataDir=()=>process.env.BRANCH_DATA??join(homedir(),'.branch-conversation');
+export const defaultDataDir=(home=homedir())=>{const next=join(home,'.conversation-tree'),legacy=join(home,'.branch-conversation');return existsSync(next)||!existsSync(legacy)?next:legacy};
+export const localDataDir=()=>process.env.CTREE_DATA??process.env.BRANCH_DATA??defaultDataDir();
 export function localRequest(dir=localDataDir()){
  const store=new Store(dir);
  return async(path:string,method='GET',data?:any):Promise<any>=>{

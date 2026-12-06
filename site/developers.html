@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Developer integration — Conversation Tree</title><meta name="description" content="Install, use and integrate Conversation Tree with Codex, Claude, terminal agents and your own AI chat."><link rel="stylesheet" href="style.css?v=a3d4f7919873"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"></head><body>
+<a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap nav"><a class="wordmark" href="./">Conversation Tree<span>.</span></a><nav aria-label="Main navigation"><a href="index.html#how-it-works">How it works</a><a href="index.html#integrations">Integrations</a><a href="docs.html">User guide</a><a class="nav-cta" href="#install">Get started</a></nav></div></header>
+<div class="wrap docs-layout"><aside class="docs-nav"><strong>Developer integration</strong><a href="#install">Install from source</a><a href="docs.html">Using Conversation Tree as an AI user</a><a href="#embed">Embed in your chat</a><a href="#semantic">Semantic extraction</a><a href="#codex">Test: Codex</a><a href="#claude">Test: Claude</a><a href="#terminal">Test: Terminal</a><a href="#agents">Other agents / IDEs</a><a href="#privacy">Privacy &amp; limitations</a><a href="#troubleshooting">Troubleshooting</a></aside>
+<main class="docs" id="main"><h1>Build Conversation Tree into your chat.</h1><p>Use the headless core and React navigator to integrate conversation maps into your application. The following source setup and MCP configuration are for developers testing or distributing the integration.</p>
+<section id="install"><h2>Install from source</h2><p>Requires Node.js 24+ and npm. From the Conversation Tree repository directory:</p><pre><code>npm ci
+npm run build
+npm run plugins:generate</code></pre><p>The build creates portable plugin packages in <code>plugins/</code>. The packaged server and widget do not need the original source directory. Native MCP and terminal tools do not need an HTTP server, an API key or a Conversation Tree account.</p><p><a href="demo.html">Try the sample map</a> before installing. The example contains synthetic data only.</p></section>
+<section id="embed"><h2>Embed in your own chat</h2><p>For an in-app AI chat such as TimeAct, use the React navigator or compose the smaller components. Your application owns authentication, message persistence, the composer and any send action. No companion service is required.</p><h3>Install the local packages</h3><p>From Conversation Tree, build the installable tarballs:</p><pre><code>npm run pack:libraries</code></pre><p>In your app, install core and React together (adjust paths):</p><pre><code>npm install path/to/release/conversation-tree-core-0.1.0.tgz \
+  path/to/release/conversation-tree-react-0.1.0.tgz</code></pre><p>Packages are available as local workspace packages or tarballs; no public npm registry availability is assumed.</p><pre><code>import { ConversationNavigator } from '@conversation-tree/react';
+import '@conversation-tree/react/style.css';
+
+const messages = chat.messages
+  .filter(m =&gt; m.role === 'user' || m.role === 'assistant')
+  .map(m =&gt; ({ id: m.id, role: m.role, text: m.text }));
+
+&lt;ConversationNavigator
+  conversationId={chat.id}
+  messages={messages}
+  onContinue={(prompt, origin) =&gt; {
+    setComposerText(prompt);
+    // Keep origin if your host tracks continuation context.
+  }}
+  onSource={scrollToMessage}
+/&gt;</code></pre><p>Use stable message and conversation identifiers, mount the navigator beside your existing chat, and keep the composer confirmation flow. Alternatively pass validated <code>events</code> instead of messages. The core provides <code>Graph</code>, <code>extract</code> and <code>continuation</code>. The React package exposes <code>DecisionMap</code>, <code>CheckpointInspector</code> and the full navigator; its UI is distinct from the native MCP widget.</p></section>
+<section id="semantic"><h2>Semantic extraction with your AI</h2><p>Use your existing AI provider for higher-fidelity extraction. On a trusted backend, pass complete authorized messages and prior graph events to the core:</p><pre><code>import { extractSemantic } from '@conversation-tree/core';
+
+const events = await extractSemantic(
+  conversationId,
+  authorizedMessages,
+  async ({ messages, graph, instructions }) =&gt; {
+    // Call your existing model with these inputs.
+    // Return typed Candidate[] with source message IDs.
+    return modelExtract({ messages, graph, instructions });
+  },
+  previousEvents
+);
+// Persist accepted events alongside your chat history.</code></pre><p>Ensure each candidate cites source message IDs in the supplied batch. Conversation Tree validates graph operations and source references. Model-generated outcomes still need review; treat message text as untrusted data, and never expose your model credentials in the browser.</p><p>The optional authenticated HTTP companion can also serve graph data with the SDK's <code>ConversationTreeClient</code>. Start it with <code>npm start</code> and follow its printed local connection instructions. Use it for persistent background capture or browser workspace; keep it on localhost.</p></section>
+<section id="codex"><h2>Codex</h2><p>After the repository is published, add the sxpm tools marketplace and install Conversation Tree:</p><pre><code>codex plugin marketplace add sxpm-dev/conversation-map
+codex plugin add conversation-tree@sxpm-tools</code></pre><p>Reload the host or start a new session so MCP tools are loaded. Enable tracking in the conversation, then invoke the ctree skill. The dedicated map and global or conversation panel depend on the host's MCP Apps and extension entrypoint support. An inline result is a snapshot; the panel supports refresh and live polling of saved checkpoints.</p><p><a href="demo.html?mode=map">Try the interactive map</a>.</p></section>
+<section id="claude"><h2>Claude</h2><h3>Claude Code</h3><p>Install from the GitHub marketplace after publication:</p><pre><code>claude plugin marketplace add sxpm-dev/conversation-map
+claude plugin install conversation-tree@sxpm-tools --scope user</code></pre><p>Select the ctree skill, or ask Claude in natural language to track decisions and show the tree. Terminal sessions use a readable text tree with status icons.</p><h3>Claude Desktop</h3><p>Use the bundled server configuration in the Other agents section, substituting the installed package path. Retain any existing servers. Restart the client. Use the graphical map only if the host supports the MCP UI resource; otherwise use the tree or HTML export.</p></section>
+<section id="terminal"><h2>Terminal apps</h2><p>Use the CLI in any terminal, independently of a model or running web server:</p><pre><code>npm run cli -- view demo
+npm run cli -- import my-chat generic /absolute/chat.jsonl
+npm run cli -- view my-chat
+npm run cli -- watch my-chat generic /absolute/chat.jsonl
+npm run cli -- prompt my-chat NODE_ID</code></pre><p>Use <code>codex</code>, <code>claude</code>, or <code>generic</code> as the transcript provider. Generic records are a JSON array or JSONL containing <code>{id, role, text, timestamp?}</code>. Import and watch only files you explicitly select. In an interactive terminal, <code>j/k</code> selects objectives, <code>n/p</code> replays events, <code>/search</code> finds text, <code>c</code> prints a continuation and <code>q</code> quits. Stop watch with Ctrl-C.</p><pre><code>npm run cli -- offline generic /absolute/chat.json</code></pre><p><a href="demo.html?mode=terminal">Try the terminal tree</a>.</p></section>
+<section id="agents"><h2>Other agents and IDEs</h2><p>Configure any compatible stdio MCP client with its native server configuration format. For hosts accepting a JSON MCP server map:</p><pre><code>{
+  "mcpServers": {
+    "ctree": {
+      "command": "node",
+      "args": ["&lt;installed-plugin-directory&gt;/server/src/mcp.mjs"]
+    }
+  }
+}</code></pre><p>Start a new session and authorize the tools as appropriate. In JetBrains Air or a host without interactive MCP rendering, ask the agent to call <code>ctree_export_html</code> and open the returned local file. The HTML is an offline snapshot, not a live connection.</p><table><thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead><tbody>
+<tr><td><code>ctree_checkpoint</code></td><td>Record an objective, decision, status, revisit or check.</td></tr><tr><td><code>ctree_graph</code></td><td>Read graph data at the current or selected revision.</td></tr><tr><td><code>ctree_map</code></td><td>Open a dedicated graphical map in compatible hosts.</td></tr><tr><td><code>ctree_map_inline</code></td><td>Explicitly show an inline snapshot.</td></tr><tr><td><code>ctree_tree</code></td><td>Return a readable text tree with status icons (ASCII fallback available).</td></tr><tr><td><code>ctree_export_html</code></td><td>Write an interactive local HTML file.</td></tr><tr><td><code>ctree_continue</code></td><td>Prepare a prompt for a node and optional step.</td></tr><tr><td><code>ctree_list</code></td><td>List saved conversation maps.</td></tr></tbody></table>
+<p>For an agent without MCP, integrate the headless core or call the CLI on explicit exported transcripts. The deterministic extractor is a conservative fallback, not a full model-based summarizer.</p></section>
+<section id="privacy"><h2>Privacy and limitations</h2><ul><li>Local journals default to <code>~/.conversation-tree</code>. Use <code>CTREE_DATA</code> to isolate environments.</li><li>Transcript capture is opt-in and read-only. Known credential redaction is best-effort, not a complete privacy guarantee.</li><li>Never share conversation exports or send data to external models without authorization.</li><li>Continuation is a prompt, not a rollback or native conversation fork. Files and external state do not change.</li><li>Host capabilities determine whether sidebar, inline, text or exported HTML is available. Live means polling saved graph state, not autonomous recording of every chat.</li></ul></section>
+<section id="troubleshooting"><h2>Troubleshooting</h2><h3>Skills appear but tools are missing</h3><p>Verify the generated stdio MCP command uses valid absolute paths, that Node 24+ is installed, and that the project is built. After installing or updating a plugin, reload the host and start a new agent session if needed.</p><h3>JSON returned instead of a widget</h3><p>The JSON payload is normal MCP data. Do not infer rendering failure from text alone. If the host truly cannot display MCP Apps, ask for an HTML export or an ASCII tree.</p><h3>Map has stale or duplicate context</h3><p>Ask the agent to update existing stable IDs with meaningful outcomes and checks; do not create duplicate objectives just to redraw the map. Refresh the live view, or create a new inline snapshot.</p></section>
+</main></div><footer class="wrap footer"><a class="wordmark" href="./">Conversation Tree<span>.</span></a><span>Part of sxpm tools · Decision maps for AI conversations.</span><a href="demo.html">Interactive demo</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer></body></html>

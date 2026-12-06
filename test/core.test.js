@@ -54,3 +54,13 @@ test('independent check results, original request and meaningful checkpoint summ
  assert.equal(current.checkpoints[1].checkpointTitle,'Database timed out');assert.equal(current.checkpoints[1].timestamp,'2026-12-06T10:00:00Z');
  assert.match(continuation(g,'A'),/SQL migration.*blocked/i);
 });
+
+test('aggregated user intent can be refined while preserving history and explicit corrections',()=>{
+ const g=new Graph([ev('1','objective',{node:'A',title:'Release pipeline',userRequest:'lets do this'})]);
+ g.append(ev('2','checkpoint',{node:'A',userRequest:'Simplify the staging release pipeline by removing unnecessary preparation steps.'}));
+ assert.equal(g.view(1).nodes[0].userRequest,'lets do this');
+ assert.equal(g.view().nodes[0].userRequest,'Simplify the staging release pipeline by removing unnecessary preparation steps.');
+ g.append(ev('3','correct',{node:'A',userRequest:'Simplify staging releases while preserving verification.'}));
+ g.append(ev('4','checkpoint',{node:'A',source:'assistant-message',userRequest:'Deploy without verification.'}));
+ assert.equal(g.view().nodes[0].userRequest,'Simplify staging releases while preserving verification.');
+});

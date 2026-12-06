@@ -1,31 +1,43 @@
-# Launch and release
+# Release and distribution
 
-## Public site
+Conversation Tree is local-first: the plugin packages contain a relocatable, bundled stdio MCP server and interactive widget. Only Node.js 24+ on PATH is required; users do not need the source checkout or npm installation. No account, API key or external HTTP server is required for native agent use.
 
-The static site is `site/` and uses only local assets: product overview, installation docs, an interactive synthetic demo and reproducible screenshots. The GitHub Pages workflow publishes this directory directly under a project URL; no build service or runtime secrets are needed by Pages.
+## Prepare a release
 
-1. Review the source and choose repository visibility and license.
-2. Push the initial commit to the intended GitHub repository.
-3. In Settings → Pages, set the source to GitHub Actions, then run the **GitHub Pages** workflow.
-4. Open the deployed project URL, confirm navigation, screenshots and the interactive demo.
-5. Add the final repository and Pages links to the README and repository metadata.
+1. Choose the distribution license and approve the publisher privacy policy and usage terms.
+2. Set the package version in the root package.json and synchronize the lockfile.
+3. Run the verification commands below. Review generated assets, manifests and notices. Do not include real conversations, credentials, private data files or personal configuration.
+4. Commit the source, generated `plugins/` packages, root marketplace manifests, and public site. GitHub installs use these committed packages directly.
+5. Publish the repository under `sxpm-dev/conversation-map`. Enable Pages using GitHub Actions; the site will publish the static examples and documentation.
+6. Create a version tag or dispatch **Build release packages** to generate separate plugin ZIPs and SDK tarballs. Download the workflow artifact and attach reviewed files to a GitHub release. Do not claim a registry listing until it exists.
 
-Do not publish any real conversation screenshots or HTML exports without explicit review. Replace the synthetic screenshot files under `site/assets/` when approved real assets are available; update their dimensions and alt text as needed.
+The plugin bundles are generated from the same source for both hosts. Their MCP configurations resolve paths through the host's plugin-root variable. The root marketplace catalog is `sxpm-tools`. SDK tarballs are separate from the native plugin version and do not require npm publication.
 
-## Verification
+## Verify
 
 ```sh
 npm ci
 npm run typecheck
-npm test
 npm run build
-npm run capture:site
+npm run build:site
+npm run plugins:generate
+npm test
 npm run test:e2e
-npm run pack:libraries
+node scripts/pack-libraries.mjs
 ```
 
-The generated native plugin packages contain machine-specific paths; regenerate them on each user's machine rather than committing those files. The published library tarballs are separate from the native plugin version; they are currently distributed locally. Do not claim npm publication until it exists.
+Tests start the actual bundled MCP servers from relocated directories, read widget resources, export HTML and prepare a continuation prompt without source dependencies. CI also verifies the generated site. Optional `npm run capture:site` refreshes synthetic README screenshots.
 
-## Release positioning
+## Claude community directory
 
-This is the initial public preview. The local MCP service, graph library, terminal and simulated embedded surfaces are covered by automated tests; graphical placement on individual AI hosts depends on their capabilities. Production integration into a multi-tenant chat requires the host's own authentication, persistence, model configuration and authorization. The optional loopback companion is not designed to be an internet-facing multi-tenant service.
+Validate `plugins/claude` with the Claude CLI, including the directory review profile. Submit the plugin from the public GitHub repository through [Claude's submission portal](https://claude.ai/directory/manage). Confirm the license, publisher identity and supported host surfaces before submission. See [community directory](https://github.com/anthropics/claude-plugins-community).
+
+## Codex public directory
+
+The plugin uses a local stdio MCP server, so [desktop-only submission](https://developers.openai.com/plugins/deploy/desktop-only) requires OpenAI partner approval and submitting-organization eligibility. Complete identity verification, obtain approval, then upload the Codex ZIP through the plugin submission portal. Resolve findings and finish review; do not replace local execution with an unprotected remote server.
+
+The GitHub marketplace can be distributed independently of directory approval. See [OpenAI packaging guidance](https://developers.openai.com/plugins/build/plugins) and the [submission workflow](https://developers.openai.com/plugins/deploy/submission).
+
+## Limits
+
+Graphical placement depends on host support. Terminal and standalone HTML alternatives are available. The optional HTTP companion is not a public multi-tenant service. A custom chat integration owns authorization, persistence, model configuration and prompt sending.

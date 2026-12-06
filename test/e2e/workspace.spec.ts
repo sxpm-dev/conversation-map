@@ -25,7 +25,7 @@ test('decision map, replay, continuation and import',async({page})=>{
  await page.getByRole('textbox',{name:'Conversation records'}).fill(JSON.stringify([{id:'1',role:'user',text:'Review icons'},{id:'2',role:'assistant',text:'Fixed: icons aligned'}]));
  await page.getByRole('button',{name:'Import transcript',exact:true}).last().click();
  await expect(page.getByRole('heading',{name:'Review icons'})).toHaveCount(2);
- await expect(page.getByText('Fixed: icons aligned')).toBeVisible();
+ await expect(page.locator('.inspector').getByText('Fixed: icons aligned',{exact:true})).toBeVisible();
  expect(errors).toEqual([]);
 });
 test('persistent capture updates the graph and can be stopped',async({page})=>{
@@ -40,7 +40,7 @@ test('persistent capture updates the graph and can be stopped',async({page})=>{
  await page.getByRole('button',{name:'Start tracking'}).click();
  await expect(page.getByText('Watching transcript · live')).toBeVisible();
  appendFileSync(path,JSON.stringify({id:'b',role:'assistant',text:'Fixed: icons aligned live'})+'\n');
- await expect(page.getByText('Fixed: icons aligned live')).toBeVisible({timeout:10000});
+ await expect(page.locator('.inspector').getByText('Fixed: icons aligned live',{exact:true})).toBeVisible({timeout:10000});
  await page.getByRole('button',{name:'Stop tracking'}).click();
  await expect(page.getByText('Watching transcript · live')).toHaveCount(0);
 });

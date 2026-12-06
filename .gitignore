@@ -2,7 +2,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 .branch-data/
-dist-widget/
+/dist-widget/
 integrations/generated/
 release/
 test-results/

@@ -1,9 +1,9 @@
 import React,{useEffect,useState,useMemo} from 'react';
 import {createRoot} from 'react-dom/client';
-import {DecisionMap,ConversationMinimap,ActivityTimeline,CheckpointInspector,CommitStrip,type Selection} from '@branch-conversation/react';
-import {Graph,continuation,type GraphView,type GraphEvent} from '@branch-conversation/core';
+import {DecisionMap,ConversationMinimap,ActivityTimeline,CheckpointInspector,CommitStrip,type Selection} from '@conversation-tree/react';
+import {Graph,continuation,type GraphView,type GraphEvent} from '@conversation-tree/core';
 import demo from '../fixtures/demo.json';
-import '@branch-conversation/react/style.css';
+import '@conversation-tree/react/style.css';
 import './style.css';
 type Conversation={id:string;title:string;count:number;step:number};
 const token=location.hash.slice(1)||sessionStorage.getItem('branch-token')||'';

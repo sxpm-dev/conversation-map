@@ -1,0 +1,39 @@
+name: Build release packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run build:site
+      - run: npm run plugins:generate
+      - run: npm test
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e
+      - run: node scripts/pack-libraries.mjs
+      - name: Archive host plugins
+        run: |
+          mkdir -p release
+          version=$(node -p "require('./package.json').version")
+          for host in codex claude; do
+            (cd "plugins/$host" && zip -qr "../../release/conversation-tree-$host-$version.zip" .)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conversation-tree-release
+          path: |
+            release/*.zip
+            release/*.tgz
+          if-no-files-found: error

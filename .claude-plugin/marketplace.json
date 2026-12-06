@@ -1,0 +1,15 @@
+{
+  "name": "sxpm-tools",
+  "description": "Conversation tools by sxpm",
+  "owner": {
+    "name": "sxpm",
+    "url": "https://github.com/sxpm-dev/conversation-map"
+  },
+  "plugins": [
+    {
+      "name": "conversation-tree",
+      "source": "./plugins/claude",
+      "description": "Explore conversation topics, decisions and progress. Return to any point with a prepared prompt."
+    }
+  ]
+}

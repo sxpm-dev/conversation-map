@@ -40,12 +40,12 @@ export class Graph {
     if(e.status==='completed'&&!((e.outcome??n.outcome).trim()))throw new Error('Missing outcome');
     if(e.title!==undefined)n.title=e.title;
     if(e.status!==undefined)n.status=e.status;
-    for(const key of ['title','status','statusLabel','outcome','decision'] as const)if(e[key]!==undefined)locked.add(key);
+    for(const key of ['title','status','statusLabel','outcome','decision','userRequest'] as const)if(e[key]!==undefined)locked.add(key);
     this.#corrections.set(e.node,locked);
    }else if(!['focus','checkpoint','decision'].includes(e.type))throw new Error('Unknown event type');
   }
   const target=this.#nodes.get(e.node)!;
-  if(e.userRequest!==undefined&&applies('userRequest')&&(!target.userRequest||e.type==='correct'))target.userRequest=e.userRequest;
+  if(e.userRequest!==undefined&&applies('userRequest')&&e.userRequest.trim())target.userRequest=e.userRequest.trim();
   if(e.checks){const checks=new Map((target.checks??[]).map(c=>[c.id,c]));for(const c of e.checks)checks.set(c.id,c);target.checks=[...checks.values()]}
   if(e.statusLabel!==undefined&&applies('statusLabel'))target.statusLabel=e.statusLabel.trim()||undefined;
   if(e.outcome!==undefined&&applies('outcome'))target.outcome=e.outcome;

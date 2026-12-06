@@ -16,7 +16,7 @@ test('exported HTML opens directly from disk without MCP or HTTP',async({page})=
   await page.getByRole('button',{name:/Fix renderer/}).click();
   await expect(page.getByRole('heading',{name:'Fix renderer'})).toBeVisible();
   await expect(page.getByText('Verify renderer integration')).toBeVisible();await expect(page.locator('.checks').getByText('Database integration',{exact:true})).toBeVisible();
-  await expect(page.getByText('1/2 passed')).toBeVisible();const disclosures=page.locator('.history-step details');
+  await expect(page.getByText(/^\d+\/\d+ passed$/)).toHaveCount(0);const disclosures=page.locator('.history-step details');
   await expect(disclosures.first().locator('summary')).toBeVisible();
   await expect(disclosures.last().locator('summary .check-chip.blocked')).toHaveText('Blocked');
   await expect(disclosures.first().locator('.history-copy')).toBeHidden();

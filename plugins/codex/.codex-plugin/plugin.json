@@ -1,0 +1,39 @@
+{
+  "name": "conversation-tree",
+  "version": "0.2.2",
+  "description": "Explore conversation topics, decisions and progress. Return to any point with a prepared prompt.",
+  "author": {
+    "name": "sxpm",
+    "url": "https://github.com/sxpm-dev/conversation-map"
+  },
+  "homepage": "https://sxpm-dev.github.io/conversation-map/",
+  "repository": "https://github.com/sxpm-dev/conversation-map",
+  "keywords": [
+    "conversation",
+    "decision-map",
+    "productivity",
+    "ai"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Conversation Tree",
+    "shortDescription": "Map your AI conversations",
+    "longDescription": "Explore conversation topics, decisions and progress. Return to any point with a prepared prompt. Maps are stored on your device. Interactive maps require a compatible graphical host; text and HTML alternatives are available.",
+    "developerName": "sxpm",
+    "category": "Productivity",
+    "capabilities": [
+      "Skills",
+      "MCP Apps"
+    ],
+    "websiteURL": "https://sxpm-dev.github.io/conversation-map/",
+    "supportURL": "https://github.com/sxpm-dev/conversation-map/issues",
+    "privacyPolicyURL": "https://sxpm-dev.github.io/conversation-map/privacy.html",
+    "termsOfServiceURL": "https://sxpm-dev.github.io/conversation-map/terms.html",
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg",
+    "defaultPrompt": [
+      "Show me the conversation map."
+    ]
+  }
+}

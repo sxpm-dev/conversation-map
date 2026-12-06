@@ -1,70 +1,46 @@
-# Getting started
+# User guide
 
-Branch is a local-first decision map for long AI conversations. It records meaningful objectives, decisions, evidence-based outcomes, independent checks and revisits. It prepares continuation prompts; it never automatically sends them or rolls back work.
+Conversation Tree helps you see where an AI conversation went, what you decided, and where to pick up again.
 
 ## Install
 
-Requirements: Node.js 24+ and npm. In the repository directory:
+Install **Conversation Tree** from the sxpm tools marketplace. Node.js 24+ must be available on your device; no project build or npm install is needed. Search for the listing in your agent’s public directory when it is approved.
 
-```sh
-npm ci
-npm run build
-npm run plugins:generate
-```
+- Codex: run `codex plugin marketplace add sxpm-dev/conversation-map`, then open Plugins → sxpm tools → Conversation Tree.
+- Claude Code: enter `/plugin marketplace add sxpm-dev/conversation-map`, then `/plugin install conversation-tree@sxpm-tools`.
 
-Keep the checkout in a stable location because generated local plugins reference the local Node binary and source paths. See [host and embedding integration](integration.md) for details.
+Try the [interactive examples](https://sxpm-dev.github.io/conversation-map/demo.html).
 
-## Use it with your AI
+## Start a conversation
 
-Once the tool server is available, ask your agent:
+Ask your AI:
 
-> Track meaningful objectives, decisions and outcomes in this conversation using Branch. Preserve original user requests, independent checks and evidence-backed blockers. Reuse objective IDs when revisiting work. Show the decision map.
+> Use Conversation Tree to keep track of the topics and decisions in this conversation.
 
-- `$tree` (or the tree skill) opens the dedicated map in a compatible graphical host.
-- `$tree inline` explicitly creates a fixed inline widget snapshot.
-- In a terminal, ask for the ASCII decision tree.
-- In an IDE without MCP Apps, ask for `branch_export_html` and open the returned HTML file.
-- Select a node to inspect its current outcome and expand any number of independent checkpoints. Copy a prompt from the chosen revision and review it before submitting.
+Keep chatting normally. Ask to see your conversation map whenever you want to understand where you are.
 
-Graphical widgets do not require a duplicate ASCII response. Live mode polls saved graph state, not every incoming AI message. The host must record events or import a transcript.
+### Everyday examples
 
-## Codex
+- **Weekend trip:** choose a destination, compare hotels and travel options, plan activities while waiting for the forecast, then return to hotels.
+- **Community event:** pick a date and venue, work on food, invitations, activities and budget in parallel, then revisit the venue when attendance is clearer.
+- **Many topics in one chat:** plan your week, switch to gift ideas, prepare a presentation, and return to the weekly plan when gift pickup and rehearsal both need Thursday evening. The threads meet at a shared decision.
 
-```sh
-codex plugin marketplace add "$PWD/integrations/generated"
-codex plugin add branch-conversation@branch-local
-```
+Select a topic to see what was decided and what remains open. Expand earlier checkpoints to see how the topic changed. Copy a prompt to continue from a chosen point; paste it into an existing or new conversation and send it when ready.
 
-Reload Codex and start a new session if the tools are missing. In supported desktop hosts the plugin provides dedicated and inline maps; in text-only Codex sessions use the tree. Availability depends on host support.
+## Use with your AI
 
-## Claude
+- **Codex:** install the skill when available and ask for a map. Use the map skill (`$map`) for a dedicated view or `$map inline` for a snapshot in the conversation.
+- **Claude:** use `/conversation-tree:map` after installing. Install the compatible plugin or extension when available. Ask Claude to show the conversation map. The terminal uses text; graphical views depend on the client.
+- **Other assistants:** install Conversation Tree where skills/plugins are supported. Request an interactive map, text tree, or exported HTML if the app cannot display a widget.
 
-```sh
-claude --plugin-dir "$PWD/integrations/generated/claude"
-```
+Conversation Tree does not undo completed work or submit messages automatically. Review what you copy or share; your AI app's data policies still apply.
 
-Select the branch-map or tree skill, or ask for the decision history in natural language. For Claude Desktop merge the generated MCP config fragment into the existing settings and reload. MCP graphical rendering is host-dependent.
+For custom chat applications and developer setup, see the [integration guide](integration.md).
 
-## Terminal and other agents
+Map cards show a short recorded outcome, decision, or request beneath the title when available. Select a card to read the full context and checkpoints.
 
-```sh
-npm run cli -- view demo
-npm run cli -- import my-chat generic /absolute/path/to/chat.jsonl
-npm run cli -- view my-chat
-npm run cli -- watch my-chat generic /absolute/path/to/chat.jsonl
-npm run cli -- prompt my-chat NODE_ID
-npm run cli -- offline generic /absolute/path/to/chat.jsonl
-```
+Use `$inline-map` or `$map inline` for inline maps in Codex; use `$ascii` for an ASCII tree regardless of the host. In Claude Code, the corresponding commands are `/conversation-tree:inline-map` and `/conversation-tree:ascii`.
 
-Providers: `generic`, `codex`, `claude`. Generic format: JSON array or JSONL of `{id,role,text,timestamp?}` records. The terminal viewer supports j/k select, n/p replay, /search, c continuation, q quit. Ctrl-C stops watch.
+## Reply to a topic
 
-Any compatible stdio MCP host can use the server config in [integration.md](integration.md). If MCP is not available, use explicit transcript import or the headless core.
-
-## Troubleshooting
-
-- Skills without tools: check the absolute stdio command, Node version, built widget and the host's MCP settings; reload or start a new agent session.
-- JSON payload: normal for the graphical MCP tool. Use the HTML export for clients that cannot render MCP Apps; only print ASCII in a text client.
-- Stale map: have the agent record meaningful changed events using the existing node IDs or import newer transcript records; refresh the live panel or request a new inline snapshot.
-- Local data: `~/.branch-conversation`, configurable with `BRANCH_DATA`. Do not publish private transcript exports.
-
-The optional web companion supports persistent background tracking. See [integration guide](integration.md) and [privacy and security](../SECURITY.md).
+Click a topic’s reply icon to prepare a short prefix such as “Regarding ‘Find a place to stay’: ”. In the website demo it fills the editable chat composer; in native hosts without a draft-prefill API it copies the prefix for pasting. Add your own text. No message is sent automatically and no separate AI generation call is needed.

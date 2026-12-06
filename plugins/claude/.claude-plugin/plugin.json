@@ -1,0 +1,17 @@
+{
+  "name": "conversation-tree",
+  "version": "0.2.2",
+  "description": "Explore conversation topics, decisions and progress. Return to any point with a prepared prompt.",
+  "author": {
+    "name": "sxpm",
+    "url": "https://github.com/sxpm-dev/conversation-map"
+  },
+  "homepage": "https://sxpm-dev.github.io/conversation-map/",
+  "repository": "https://github.com/sxpm-dev/conversation-map",
+  "keywords": [
+    "conversation",
+    "decision-map",
+    "productivity",
+    "ai"
+  ]
+}

@@ -1,60 +1,66 @@
-# Branch Conversation
+# Conversation Tree
+
+Part of the **sxpm** tools ecosystem. [GitHub](https://github.com/sxpm-dev/conversation-map) · [Website](https://sxpm-dev.github.io/conversation-map/).
 
 **Find your way back through AI conversations.**
 
-Branch turns long conversations into a navigable decision map: objectives, decisions, outcomes, independent checks and meaningful historical checkpoints. Instead of rereading the entire thread, return to the context that matters and prepare a continuation prompt.
+Conversation Tree turns long conversations into a navigable decision map: objectives, decisions, outcomes, independent checks and meaningful historical checkpoints. Instead of rereading the entire thread, return to the context that matters and prepare a continuation prompt.
 
-![Branch sidebar showing a decision map and independent checks, using synthetic data](site/assets/sidebar.png)
+![Conversation Tree sidebar showing a decision map and independent checks, using synthetic data](site/assets/sidebar.png)
 
-[Getting started](docs/getting-started.md) · [Integrations and SDK](docs/integration.md) · [Product website source](site/index.html) · [Security](SECURITY.md)
+[Interactive demo](https://sxpm-dev.github.io/conversation-map/demo.html) · [User guide](docs/getting-started.md) · [Integrations and SDK](docs/integration.md) · [Security](SECURITY.md)
 
 ## What it does
 
 - **Map the work:** meaningful objectives and their branches, with evidence-based status and independent checks.
-- **Inspect history:** original user requests where known, decisions, outcomes, and independently expandable checkpoints.
-- **Continue deliberately:** copy a prompt from an objective or checkpoint into another conversation. Branch does not submit it or roll back files.
+- **Inspect history:** summarized user requests where known, decisions, outcomes, and independently expandable checkpoints.
+- **Continue deliberately:** copy a prompt from an objective or checkpoint into another conversation. Conversation Tree does not submit it or roll back files.
 - **Choose your surface:** interactive MCP Apps panel, fixed inline snapshot, terminal text tree or standalone HTML export, depending on host capabilities.
 - **Embed anywhere:** headless graph core, React navigator, SDK and transcript adapters for your own AI chat.
 
-## Install and use
+## Install Conversation Tree
 
-Requires Node.js 24+ and npm. From the repository directory:
+The packages run locally and require Node.js 24+ available on PATH. No source checkout, npm install, separate server, or API key is needed. Install directly from this GitHub repository using the commands below. Official Codex and Claude directory listings are not yet available.
 
-```sh
-npm ci
-npm run build
-npm run plugins:generate
-```
-
-For Codex:
+**Codex:** add the sxpm tools marketplace with:
 
 ```sh
-codex plugin marketplace add "$PWD/integrations/generated"
-codex plugin add branch-conversation@branch-local
+codex plugin marketplace add sxpm-dev/conversation-map
 ```
 
-For Claude Code:
+Open Plugins, select **sxpm tools**, and install **Conversation Tree**.
+
+**Claude Code:** add the marketplace and install:
 
 ```sh
-claude --plugin-dir "$PWD/integrations/generated/claude"
+/plugin marketplace add sxpm-dev/conversation-map
+/plugin install conversation-tree@sxpm-tools
 ```
 
-Ask the agent to track meaningful objectives, decisions and outcomes in the current conversation. Invoke the tree skill (`$tree` in Codex), or ask to see the map. Use `$tree inline` for an inline snapshot explicitly. Retain the checkout in a stable path. Restart/reload the host after installing or updating plugins.
+Restart or reload your agent, then ask “Show me the conversation map.” Or invoke a skill:
 
-Claude Desktop, JetBrains Air and other agents can connect using the local stdio MCP config. See [getting started](docs/getting-started.md) and [integration guide](docs/integration.md).
+| View | Codex | Claude Code |
+| --- | --- | --- |
+| Interactive map | `$map` | `/conversation-tree:map` |
+| Inline snapshot | `$inline-map` or `$map inline` | `/conversation-tree:inline-map` |
+| ASCII tree | `$ascii` | `/conversation-tree:ascii` |
 
-## Terminal
+Click a topic to inspect the request, decision, verification and history. Use its reply action to prepare a topic-specific prompt. Native hosts without draft-prefill support copy the prompt; the website demo fills its editable composer. Neither automatically submits a message. For full instructions, see the [user guide](docs/getting-started.md).
+
+For other MCP-compatible agents, see the [integration guide](docs/integration.md). Interactive placement depends on the host; text and standalone HTML are supported alternatives.
+
+## Developer terminal tools
 
 ```sh
 npm run cli -- view demo
-npm run cli -- import my-chat generic /absolute/chat.jsonl
+npm run cli -- import my-chat generic path/to/chat.jsonl
 npm run cli -- view my-chat
-npm run cli -- watch my-chat generic /absolute/chat.jsonl
+npm run cli -- watch my-chat generic path/to/chat.jsonl
 ```
 
 Use `codex`, `claude`, or `generic` as the provider. Native CLI and MCP run without a separate HTTP server or API key.
 
-![ASCII decision tree in a terminal, using synthetic data](site/assets/terminal.png)
+![Decision tree in a terminal, using synthetic data](site/assets/terminal.png)
 
 ## Embed into your own chat
 
@@ -62,14 +68,14 @@ Use `codex`, `claude`, or `generic` as the provider. Native CLI and MCP run with
 
 | Package | Purpose |
 | --- | --- |
-| `@branch-conversation/core` | Graph, typed events, extraction, replay and continuation |
-| `@branch-conversation/react` | Full navigator and composable React components |
-| `@branch-conversation/sdk` | Headless calculation and authenticated HTTP client |
-| `@branch-conversation/adapters` | Provider transcript normalization and capability contracts |
+| `@conversation-tree/core` | Graph, typed events, extraction, replay and continuation |
+| `@conversation-tree/react` | Full navigator and composable React components |
+| `@conversation-tree/sdk` | Headless calculation and authenticated HTTP client |
+| `@conversation-tree/adapters` | Provider transcript normalization and capability contracts |
 
 ```tsx
-import { ConversationNavigator } from '@branch-conversation/react';
-import '@branch-conversation/react/style.css';
+import { ConversationNavigator } from '@conversation-tree/react';
+import '@conversation-tree/react/style.css';
 
 <ConversationNavigator
   conversationId={chat.id}
@@ -90,7 +96,11 @@ Open the local URL printed by the server. This provides a browser workspace and 
 
 ## Privacy and expectations
 
-Local data lives in `~/.branch-conversation` by default; set `BRANCH_DATA` to isolate environments. Capture is explicitly authorized and read-only. Known credential redaction is best-effort, not a guarantee. MCP rendering and placement depend on the host. Checkpoints are historical context, not filesystem rollback. Review exports before sharing.
+Local data lives in `~/.conversation-tree` by default (existing `~/.branch-conversation` journals are reused); set `CTREE_DATA` to isolate environments. Capture is explicitly authorized and read-only. Known credential redaction is best-effort, not a guarantee. MCP rendering and placement depend on the host. Checkpoints are historical context, not filesystem rollback. Review exports before sharing.
+
+## Project status
+
+Public preview. The GitHub marketplace is independent of official directory review. No redistribution license has been selected yet; do not assume an open-source license. See [release and distribution](docs/release.md).
 
 ## Development
 
@@ -99,6 +109,8 @@ npm ci
 npm run typecheck
 npm test
 npm run build
+npm run build:site
+npm run plugins:generate
 npm run test:e2e
 ```
 

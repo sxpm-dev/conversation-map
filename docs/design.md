@@ -1,4 +1,4 @@
-# Branch Conversation — product and architecture
+# Conversation Tree — product and architecture
 
 ## Purpose
 

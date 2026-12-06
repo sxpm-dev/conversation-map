@@ -1,0 +1,148 @@
+[
+  {
+    "id": "1",
+    "conversation": "weekend-demo",
+    "node": "weekend",
+    "type": "objective",
+    "title": "Plan a weekend away",
+    "status": "active",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T09:01:00Z",
+    "outcome": "A two-day trip is taking shape.",
+    "userRequest": "Help me plan a relaxed weekend away without spending too much.",
+    "statusLabel": "Planning the weekend"
+  },
+  {
+    "id": "2",
+    "conversation": "weekend-demo",
+    "node": "destination",
+    "type": "objective",
+    "title": "Choose a destination",
+    "status": "completed",
+    "checkpointTitle": "Destination chosen",
+    "timestamp": "2026-06-01T09:02:00Z",
+    "parent": "weekend",
+    "outcome": "Decided on a seaside town for a relaxed trip.",
+    "decision": "Choose the coast instead of a busy city."
+  },
+  {
+    "id": "3",
+    "conversation": "weekend-demo",
+    "node": "travel",
+    "type": "objective",
+    "title": "Work out the journey",
+    "status": "completed",
+    "checkpointTitle": "Train route selected",
+    "timestamp": "2026-06-01T09:03:00Z",
+    "parent": "destination",
+    "outcome": "The morning train is the simplest option."
+  },
+  {
+    "id": "4",
+    "conversation": "weekend-demo",
+    "node": "stay",
+    "type": "objective",
+    "title": "Find a place to stay",
+    "status": "active",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T09:04:00Z",
+    "parent": "weekend",
+    "outcome": "Two guesthouses fit the budget.",
+    "statusLabel": "Comparing two stays",
+    "checks": [
+      {
+        "id": "price",
+        "label": "Within budget",
+        "status": "completed"
+      },
+      {
+        "id": "availability",
+        "label": "Room availability",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "conversation": "weekend-demo",
+    "node": "activities",
+    "type": "objective",
+    "title": "Plan Saturday activities",
+    "status": "completed",
+    "checkpointTitle": "Saturday plan ready",
+    "timestamp": "2026-06-01T09:05:00Z",
+    "parent": "weekend",
+    "outcome": "A coastal walk and a cafe are on the shortlist."
+  },
+  {
+    "id": "6",
+    "conversation": "weekend-demo",
+    "node": "weather",
+    "type": "objective",
+    "title": "Check the weather",
+    "status": "pending",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T09:06:00Z",
+    "parent": "activities",
+    "outcome": "Revisit the outdoor plan when the forecast is available.",
+    "statusLabel": "Waiting for forecast"
+  },
+  {
+    "id": "7",
+    "conversation": "weekend-demo",
+    "node": "train",
+    "type": "objective",
+    "title": "Book the morning train",
+    "parent": "travel",
+    "status": "completed",
+    "outcome": "Morning departure selected.",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T10:00:00Z"
+  },
+  {
+    "id": "8",
+    "conversation": "weekend-demo",
+    "node": "compare",
+    "type": "objective",
+    "title": "Compare two guesthouses",
+    "parent": "stay",
+    "status": "completed",
+    "outcome": "One is closer to the beach.",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T10:00:00Z"
+  },
+  {
+    "id": "9",
+    "conversation": "weekend-demo",
+    "node": "availability",
+    "type": "objective",
+    "title": "Confirm room availability",
+    "parent": "compare",
+    "status": "pending",
+    "outcome": "Waiting for the guesthouse response.",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T10:00:00Z"
+  },
+  {
+    "id": "10",
+    "conversation": "weekend-demo",
+    "node": "backup",
+    "type": "objective",
+    "title": "Plan a rainy-day backup",
+    "parent": "weather",
+    "status": "pending",
+    "outcome": "Choose a museum if rain is forecast.",
+    "checkpointTitle": "Plan captured",
+    "timestamp": "2026-06-01T10:00:00Z"
+  },
+  {
+    "id": "11",
+    "conversation": "weekend-demo",
+    "node": "stay",
+    "type": "decision",
+    "checkpointTitle": "Accommodation decision revisited",
+    "decision": "Compare location, price and cancellation policy.",
+    "outcome": "The better-located guesthouse is slightly more expensive.",
+    "timestamp": "2026-06-01T11:00:00Z"
+  }
+]

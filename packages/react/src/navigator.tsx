@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
-import {Graph,extract,continuation,type GraphEvent,type Message} from '@branch-conversation/core';
+import {Graph,extract,continuation,type GraphEvent,type Message} from '@conversation-tree/core';
 import {DecisionMap,ConversationMinimap,ActivityTimeline,CheckpointInspector,CommitStrip,type Selection} from './components.tsx';
 export interface ConversationNavigatorProps {
  conversationId:string;

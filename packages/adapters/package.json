@@ -1,5 +1,5 @@
 {
-  "name": "@branch-conversation/adapters",
+  "name": "@conversation-tree/adapters",
   "version": "0.1.0",
   "type": "module",
   "exports": {
@@ -15,6 +15,6 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@branch-conversation/core": "0.1.0"
+    "@conversation-tree/core": "0.1.0"
   }
 }
