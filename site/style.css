@@ -252,10 +252,10 @@
 .guide-switcher{padding-bottom:17px;border-bottom:1px solid var(--rule)}
 .guide-switcher strong,.docs-toc strong{font-size:12px;letter-spacing:.025em;color:var(--muted);font-weight:650;margin-bottom:2px}
 .guide-switcher a,.docs-toc a{display:flex;align-items:center;gap:8px;min-height:31px;padding:4px 7px;border-radius:5px;line-height:1.4}
-.guide-switcher a{justify-content:space-between}
-.guide-switcher a span{font-size:12px;color:var(--muted)}
+.guide-switcher a{justify-content:flex-start}
+.guide-switcher a .nav-arrow{margin-left:auto;color:var(--muted)}
 .guide-switcher a[aria-current=page]{background:var(--soft);color:var(--violet);font-weight:600}
-.guide-switcher a[aria-current=page] span{visibility:hidden}
+.guide-switcher a[aria-current=page] .nav-arrow{visibility:hidden}
 .docs-toc a:hover,.guide-switcher a:hover{background:var(--soft)}
 .provider-logo{display:block;width:20px;height:20px;flex:none;border-radius:4px}
 .provider-heading,.provider-label{display:flex;align-items:center;gap:12px}
@@ -287,7 +287,14 @@
 @media(min-width:721px){.docs-nav{max-height:calc(100dvh - 50px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}}
 @media(max-width:720px){.nav nav .nav-cta{display:inline-flex}.nav nav{gap:4px 12px}}
 .docs-contents summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.025em;padding:4px 0 9px}
-.docs-contents summary::marker{color:var(--muted)}
+.docs-contents summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.docs-contents summary::-webkit-details-marker{display:none}
+.nav-icon{display:inline-block;flex:none;width:17px;height:17px;background:currentColor;mask:var(--nav-icon) center/contain no-repeat;-webkit-mask:var(--nav-icon) center/contain no-repeat}
+.nav-icon-book{--nav-icon:url("assets/icons/book-open-text.svg")}
+.nav-icon-code{--nav-icon:url("assets/icons/code.svg")}
+.nav-arrow{--nav-icon:url("assets/icons/arrow-right.svg");width:14px;height:14px}
+.nav-caret{--nav-icon:url("assets/icons/caret-down.svg");width:16px;height:16px;transform:rotate(-90deg);transition:transform .16s ease}
+.docs-contents[open]>summary .nav-caret{transform:rotate(0)}
 .docs-toc a[aria-current=location]{color:var(--violet);background:var(--soft);font-weight:600}
 @media(max-width:720px){
  .docs-contents summary{font-size:.9rem;min-height:44px;padding:10px 0}
