@@ -1,6 +1,6 @@
 # Conversation Tree
 
-Part of the **sxpm** tools ecosystem. [GitHub](https://github.com/sxpm-dev/conversation-map) · [Website](https://sxpm-dev.github.io/conversation-map/).
+By [sxpm](https://sxpm.app). [GitHub](https://github.com/sxpm-dev/conversation-map) · [Website](https://sxpm-dev.github.io/conversation-map/).
 
 **Find your way back through AI conversations.**
 

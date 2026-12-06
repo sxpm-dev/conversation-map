@@ -83,14 +83,21 @@ const revision=hash(widget+JSON.stringify(data)+examples.map(example=>readFileSy
 writeFileSync(resolve(out,'data.js'),'window.branchExamplesRevision = '+JSON.stringify(revision)+';\nwindow.branchExamples = '+JSON.stringify(data,null,2)+';\n');
 // One header pattern for all public pages. Landing-page links retain same-document scrolling.
 const navLinks=[['index.html#how-it-works','How it works'],['index.html#use-cases','Use cases'],['index.html#integrations','Integrations'],['demo.html','Demo'],['docs.html','User guide'],['developers.html','Developer guide']];
+const sxpmCredit='<a class="sxpm-credit" href="https://sxpm.app" aria-label="by sxpm"><span>by</span><img src="assets/sxpm-logo.svg" alt="" width="24" height="24"><strong>sxpm</strong></a>';
+function brandFor(file){
+ return '<div class="brand-lockup"><a class="wordmark" href="./"'+(file==='index.html'?' aria-current="page"':'')+'>Conversation Tree<span>.</span></a>'+sxpmCredit+'</div>';
+}
 function headerFor(file){
  const links=navLinks.map(([href,label])=>'<a href="'+(file==='index.html'&&href.startsWith('index.html#')?href.slice(10):href)+'"'+(file===href?' aria-current="page"':'')+'>'+label+'</a>').join('');
- return '<header class="top"><div class="wrap nav"><a class="wordmark" href="./"'+(file==='index.html'?' aria-current="page"':'')+'>Conversation Tree<span>.</span></a><nav aria-label="Main navigation">'+links+'<a class="nav-cta" href="docs.html#install">Get started <span aria-hidden="true">↗</span></a></nav></div></header>';
+ return '<header class="top"><div class="wrap nav">'+brandFor(file)+'<nav aria-label="Main navigation">'+links+'<a class="nav-cta" href="docs.html#install">Get started <span aria-hidden="true">↗</span></a></nav></div></header>';
 }
+const footer='<footer class="wrap footer"><div class="footer-brand">'+brandFor('footer')+'<p>Decision maps for AI conversations.</p></div><nav class="footer-group" aria-label="Explore Conversation Tree"><strong>Explore</strong><a href="index.html#how-it-works">How it works</a><a href="index.html#use-cases">Use cases</a><a href="demo.html">Interactive demo</a></nav><nav class="footer-group" aria-label="Documentation"><strong>Documentation</strong><a href="docs.html">User guide</a><a href="developers.html">Developer guide</a></nav><nav class="footer-group" aria-label="Project"><strong>Project</strong><a href="https://github.com/sxpm-dev/conversation-map">GitHub</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></footer>';
 // Cache-bust every public asset whenever its contents change.
 for(const file of readdirSync(resolve(root,'site')).filter(name=>name.endsWith('.html'))){
  const path=resolve(root,'site',file);
  let html=readFileSync(path,'utf8').replace(/<header class="top">[\s\S]*?<\/header>/,()=>headerFor(file)).replace(/examples\/simple\.html(?:\?v=[a-f0-9]+)?"/g,'examples/simple.html?v='+revision+'"');
+ if(/<footer class="wrap footer">/.test(html))html=html.replace(/<footer class="wrap footer">[\s\S]*?<\/footer>/,()=>footer);
+ else html=html.replace('</body>',footer+'</body>');
  for(const asset of ['style.css','theme.js','navigation.js','explorer.js','code-highlight.js','examples/data.js']){
   const escaped=asset.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   html=html.replace(new RegExp('(["])'+escaped+'(?:\\?v=[a-f0-9]+)?(")','g'),'$1'+asset+'?v='+hash(readFileSync(resolve(root,'site',asset)))+'$2');

@@ -18,6 +18,10 @@ test('product site and documentation work on a project Pages URL, including the 
  try{
   await page.goto(url);
   await expect(page.getByRole('heading',{name:'Map your AI conversations.'})).toBeVisible();
+  await expect(page.locator('header .sxpm-credit')).toHaveAttribute('href','https://sxpm.app');
+  await expect(page.locator('footer .sxpm-credit')).toHaveAttribute('href','https://sxpm.app');
+  await expect(page.locator('footer .sxpm-credit img')).toBeVisible();
+  await expect(page.getByText('Part of sxpm tools',{exact:false})).toHaveCount(0);
   await expect(page.frameLocator('#demo-frame').getByRole('button',{name:/Plan a weekend away/})).toBeVisible();
   await page.setViewportSize({width:1440,height:900});
   await expect(page.getByRole('heading',{name:'Memory of a conversation, not memory of a project.'})).toBeVisible();
@@ -64,6 +68,8 @@ test('product site and documentation work on a project Pages URL, including the 
   for(const file of ['index.html','demo.html','privacy.html','terms.html']){
    await page.goto(url+file);
    expect(await page.getByRole('navigation',{name:'Main navigation'}).locator('a').allTextContents()).toEqual(expectedNav.map(item=>item[0]));
+   await expect(page.locator('header .sxpm-credit')).toHaveAttribute('href','https://sxpm.app');
+   await expect(page.locator('footer .sxpm-credit')).toHaveAttribute('href','https://sxpm.app');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
   await page.goto(url);
