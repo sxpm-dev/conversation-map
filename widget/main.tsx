@@ -7,8 +7,11 @@ import {Graph,continuation,type GraphEvent,type GraphView,type Objective,type Ch
 import './style.css';
 import pkg from '../package.json';
 const snapshotElement=document.getElementById('branch-snapshot');
-const snapshotTheme=document.querySelector('meta[name=branch-theme]')?.getAttribute('content');
 const demoSnapshot=Boolean(snapshotElement&&document.querySelector('meta[name=branch-demo]')?.getAttribute('content')==='true'&&window.parent!==window);
+const snapshotTheme=(()=>{if(demoSnapshot)try{return window.parent.document.documentElement.dataset.theme}catch{}return document.querySelector('meta[name=branch-theme]')?.getAttribute('content')})();
+if(demoSnapshot)window.addEventListener('message',event=>{
+ if(event.source===window.parent&&event.origin===location.origin&&event.data?.type==='ctree-demo-theme'&&(event.data.theme==='light'||event.data.theme==='dark'))document.documentElement.dataset.theme=event.data.theme;
+});
 const snapshotInline=Boolean(snapshotElement&&new URLSearchParams(location.search).get('view')==='inline');
 const snapshotGraph=snapshotElement?new Graph((JSON.parse(snapshotElement.textContent??'{}') as {events:GraphEvent[]}).events):null;
 const inlinePresentation=document.querySelector('meta[name=branch-presentation]')?.getAttribute('content')==='inline';
@@ -27,25 +30,28 @@ function SectionHelp({label,children}:{label:string;children:string}){
  </Tooltip.Root>
 }
 function Canvas({view,selected,onSelect,onReply,controls}:{view:GraphView;selected:string|null;onSelect:(id:string)=>void;onReply?:(node:Objective)=>void;controls?:React.ReactNode}){
- const ref=useRef<HTMLDivElement>(null),drag=useRef<{x:number;y:number;ox:number;oy:number}|null>(null);
+ const ref=useRef<HTMLDivElement>(null),pointers=useRef(new Map<number,{x:number;y:number}>());
  const heights=useNodeHeights(ref,view.nodes);
  const l=useMemo(()=>layout(view.nodes,heights),[view.nodes,heights]);
  const [camera,setCamera]=useState({x:20,y:20,k:1}),[moving,setMoving]=useState(false);
+ const centerTopic=useCallback((id:string,k=.85)=>{const r=ref.current?.getBoundingClientRect(),p=l.positions.get(id);if(!r||!p)return;setCamera({k,x:(r.width-212*k)/2-p.x*k,y:r.height/2-p.center*k})},[l]);
  const fit=useCallback(()=>{const r=ref.current?.getBoundingClientRect();if(!r)return;const k=Math.max(.18,Math.min(1,(r.width-44)/l.width,(r.height-44)/l.height));setCamera({k,x:(r.width-l.width*k)/2,y:(r.height-l.height*k)/2})},[l.width,l.height]);
- useEffect(()=>{fit();const r=new ResizeObserver(fit);if(ref.current)r.observe(ref.current);return()=>r.disconnect()},[fit,view.conversation]);
+ useEffect(()=>{const reset=()=>{const width=ref.current?.clientWidth??0;const root=view.nodes.find(n=>!n.parent);if(width<=480&&root)centerTopic(root.id);else fit()};reset();const r=new ResizeObserver(reset);if(ref.current)r.observe(ref.current);return()=>r.disconnect()},[fit,centerTopic,view.conversation]);
  const zoom=useCallback((mult:number,x?:number,y?:number)=>{const r=ref.current?.getBoundingClientRect();if(!r)return;const cx=x??r.width/2,cy=y??r.height/2;setCamera(c=>{const k=Math.min(2,Math.max(.15,c.k*mult));return {k,x:cx-(cx-c.x)*k/c.k,y:cy-(cy-c.y)*k/c.k}})},[]);
  // React delegates wheel events passively; a native non-passive listener prevents scroll chaining into the chat host.
  useEffect(()=>{const canvas=ref.current;if(!canvas)return;const wheel=(e:WheelEvent)=>{e.preventDefault();e.stopPropagation();const r=canvas.getBoundingClientRect();const unit=e.deltaMode===1?16:e.deltaMode===2?r.height:1;zoom(Math.exp(-e.deltaY*unit*.0015),e.clientX-r.left,e.clientY-r.top)};canvas.addEventListener("wheel",wheel,{passive:false});return()=>canvas.removeEventListener("wheel",wheel)},[zoom]);
  return <div className={'canvas'+(moving?' grabbing':'')} ref={ref} aria-label="Draggable decision map" tabIndex={0}
- onPointerDown={e=>{if(e.button!==0||e.target instanceof Element&&e.target.closest('button'))return;drag.current={x:e.clientX,y:e.clientY,ox:camera.x,oy:camera.y};e.currentTarget.setPointerCapture(e.pointerId);setMoving(true)}}
- onPointerMove={e=>{const d=drag.current;if(d)setCamera(c=>({...c,x:d.ox+e.clientX-d.x,y:d.oy+e.clientY-d.y}))}}
- onPointerUp={()=>{drag.current=null;setMoving(false)}} onPointerCancel={()=>{drag.current=null;setMoving(false)}}
+ onPointerDown={e=>{if(e.button!==0||e.target instanceof Element&&e.target.closest('button,select'))return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);setMoving(true)}}
+ onPointerMove={e=>{const points=pointers.current,old=points.get(e.pointerId);if(!old)return;const next={x:e.clientX,y:e.clientY};const other=[...points].find(([id])=>id!==e.pointerId)?.[1];points.set(e.pointerId,next);
+  if(other){const r=e.currentTarget.getBoundingClientRect(),before=Math.hypot(old.x-other.x,old.y-other.y),after=Math.hypot(next.x-other.x,next.y-other.y);if(before<1)return;const ox=(old.x+other.x)/2-r.left,oy=(old.y+other.y)/2-r.top,nx=(next.x+other.x)/2-r.left,ny=(next.y+other.y)/2-r.top;setCamera(c=>{const k=Math.min(2,Math.max(.15,c.k*after/before));return {k,x:nx-(ox-c.x)*k/c.k,y:ny-(oy-c.y)*k/c.k}})}
+  else setCamera(c=>({...c,x:c.x+next.x-old.x,y:c.y+next.y-old.y}))}}
+ onPointerUp={e=>{pointers.current.delete(e.pointerId);setMoving(pointers.current.size>0)}} onPointerCancel={e=>{pointers.current.delete(e.pointerId);setMoving(pointers.current.size>0)}} onLostPointerCapture={e=>{pointers.current.delete(e.pointerId);setMoving(pointers.current.size>0)}}
  onKeyDown={e=>{if(e.target!==e.currentTarget)return;const d:Record<string,[number,number]>={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]};if(d[e.key]){e.preventDefault();setCamera(c=>({...c,x:c.x+d[e.key][0],y:c.y+d[e.key][1]}))}}}>
  <div className="world" style={{width:l.width,height:l.height,transform:`translate(${camera.x}px,${camera.y}px) scale(${camera.k})`}}>
  <svg className="connections" width={l.width} height={l.height}>{view.nodes.filter(n=>n.parent).map(n=>{const a=l.positions.get(n.parent!)!,b=l.positions.get(n.id)!;return <path key={n.id} className={n.id===selected?'selected-edge':''} d={`M${a.x+212},${a.center} C${a.x+235},${a.center} ${b.x-23},${b.center} ${b.x},${b.center}`}/>})}{view.relationships.filter(r=>l.positions.has(r.from)&&l.positions.has(r.to)).map((r,i)=>{const a=l.positions.get(r.from)!,b=l.positions.get(r.to)!,ax=a.x+212,bx=b.x+212,ay=a.center,by=b.center,gutter=Math.max(ax,bx)+14+(i%3)*12,sign=by>=ay?1:-1;const title=view.nodes.find(n=>n.id===r.from)?.title+' '+r.type.replaceAll('-',' ')+' '+view.nodes.find(n=>n.id===r.to)?.title;return <path key={r.step} className="relation" aria-label={title} d={`M${ax},${ay} H${gutter-6} Q${gutter},${ay} ${gutter},${ay+6*sign} V${by-6*sign} Q${gutter},${by} ${gutter-6},${by} H${bx}`}><title>{title}</title></path>})}</svg>
  {view.nodes.map(n=>{const p=l.positions.get(n.id)!;return <React.Fragment key={n.id}><button data-map-card={n.id} className={'map-node '+(onReply?'with-reply ':'')+(selected===n.id?'selected ':'')+(view.head===n.id?'head':'')} style={{left:p.x,top:p.y}} onClick={()=>onSelect(n.id)} aria-pressed={selected===n.id} title={[n.title,nodePreview(n),label(n)].filter(Boolean).join(' — ')}><strong id={'topic-title-'+n.id}>{n.title}</strong>{nodePreview(n)&&<span className="map-node-preview">{nodePreview(n)}</span>}<CheckBadges node={n}/></button>{onReply&&<button type="button" className="node-reply" style={{left:p.x+180,top:p.y+9}} aria-label="Reply to topic" aria-describedby={'topic-title-'+n.id} title="Reply to this topic" onClick={()=>onReply(n)}><Icon name="reply"/></button>}</React.Fragment>})}
 
- </div><div className="canvas-tools"><button aria-label="Zoom out" onClick={()=>zoom(.8)}><Icon name="minus"/></button><span>{Math.round(camera.k*100)}%</span><button aria-label="Zoom in" onClick={()=>zoom(1.25)}><Icon name="plus"/></button><button aria-label="Fit map" onClick={fit}><Icon name="fit"/></button></div><div className="canvas-brand"><strong>Conversation Tree <span>by sxpm</span></strong></div>{controls&&<div className="canvas-live-controls">{controls}</div>}</div>
+ </div><div className="mobile-topic-picker"><label htmlFor="map-topic-jump">Jump to topic</label><select id="map-topic-jump" aria-label="Jump to topic" value={selected??""} onChange={e=>{const id=e.target.value;if(id){centerTopic(id);onSelect(id)}}}><option value="">Choose a topic…</option>{view.nodes.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></div><div className="canvas-tools"><button aria-label="Zoom out" onClick={()=>zoom(.8)}><Icon name="minus"/></button><span>{Math.round(camera.k*100)}%</span><button aria-label="Zoom in" onClick={()=>zoom(1.25)}><Icon name="plus"/></button><button aria-label="Fit map" onClick={fit}><Icon name="fit"/></button></div><div className="canvas-brand"><strong>Conversation Tree <span>by sxpm</span></strong></div>{controls&&<div className="canvas-live-controls">{controls}</div>}</div>
 }
 function checkpointSignature(c:Checkpoint){return JSON.stringify([c.status,c.statusLabel??'',c.checkpointTitle??'',c.title,c.outcome,c.decision??'',c.userRequest??'',c.checks??[],[...new Set(c.evidence??[])].sort()])}
 function Widget(){

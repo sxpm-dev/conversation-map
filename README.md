@@ -4,7 +4,7 @@ Part of the **sxpm** tools ecosystem. [GitHub](https://github.com/sxpm-dev/conve
 
 **Find your way back through AI conversations.**
 
-Conversation Tree turns long conversations into a navigable decision map: objectives, decisions, outcomes, independent checks and meaningful historical checkpoints. Instead of rereading the entire thread, return to the context that matters and prepare a continuation prompt.
+Conversation Tree maps a single AI conversation: the topics you explored, decisions you made, hypotheses you tested, verification results and open questions. When a discussion jumps from A to B and back to A, you can return to the relevant branch without rereading unrelated messages. It is conversation memory, not a replacement for project documentation or agent instructions.
 
 ![Conversation Tree sidebar showing a decision map and independent checks, using synthetic data](site/assets/sidebar.png)
 

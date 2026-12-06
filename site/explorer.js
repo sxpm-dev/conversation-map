@@ -10,6 +10,9 @@
  let id=Object.hasOwn(examples,params.get('example'))?params.get('example'):'simple';
  let mode=['map','inline','terminal'].includes(params.get('mode'))?params.get('mode'):'map';
  let loaded='simple:map';
+ const sendTheme=()=>frame.contentWindow?.postMessage({type:'ctree-demo-theme',theme:document.documentElement.dataset.theme},location.origin);
+ frame.addEventListener('load',sendTheme);
+ document.addEventListener('ctree-theme',sendTheme);
  const composers=Array.from(root.querySelectorAll('.composer-input'));
  function setDraft(text){for(const field of composers)if(field.value!==text)field.value=text}
  for(const field of composers)field.addEventListener('input',()=>setDraft(field.value));
@@ -63,5 +66,5 @@
    try{await navigator.clipboard.writeText(examples[id].terminal);button.textContent='Copied';setTimeout(()=>button.textContent='Copy tree',1800)}catch{button.textContent='Select text to copy'}
   }
  });
- render();
+ render();sendTheme();
 })();

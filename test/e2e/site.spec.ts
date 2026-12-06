@@ -17,9 +17,15 @@ test('product site and documentation work on a project Pages URL, including the 
  const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
  try{
   await page.goto(url);
-  await expect(page.getByRole('heading',{name:'Find your way back through AI conversations.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Don’t lose the thread in long AI conversations.'})).toBeVisible();
   await expect(page.frameLocator('#demo-frame').getByRole('button',{name:/Plan a weekend away/})).toBeVisible();
   await page.setViewportSize({width:1440,height:900});
+  await expect(page.getByRole('heading',{name:'Memory of a conversation, not memory of a project.'})).toBeVisible();
+  await page.getByRole('button',{name:'Switch to dark theme'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.frameLocator('#demo-frame').locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('button',{name:'Switch to light theme'}).click();
+  await expect(page.frameLocator('#demo-frame').locator('html')).toHaveAttribute('data-theme','light');
   await expect(page.frameLocator('#demo-frame').locator('.map-node-preview').first()).toBeVisible();
   await expect.poll(()=>page.frameLocator('#demo-frame').locator('html').evaluate(el=>el.ownerDocument.title)).toBe('Plan a weekend away – Conversation Map');
   await expect(page.frameLocator('#demo-frame').getByText('Decided on a seaside town for a relaxed trip.',{exact:true})).toBeVisible();
@@ -29,7 +35,7 @@ test('product site and documentation work on a project Pages URL, including the 
   const chatBox=await page.locator('.chat-preview').boundingBox(),mapBox=await page.locator('#demo-frame').boundingBox();
   expect(mapBox!.x).toBeGreaterThan(chatBox!.x);
   expect(Math.abs(mapBox!.y-chatBox!.y)).toBeLessThan(2);
-  for(const width of [1440,390]){
+  for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:900});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
    if(process.env.BRANCH_SITE_SCREENSHOTS)await page.screenshot({path:'/tmp/branch-site-'+width+'.png',fullPage:true});
@@ -44,6 +50,16 @@ test('product site and documentation work on a project Pages URL, including the 
   await page.getByRole('link',{name:'Explore the demo'}).click();
   const frame=page.frameLocator('#demo-frame');
   await expect(frame.getByRole('button',{name:/Plan a weekend away/})).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('.map-composer textarea')).toBeVisible();
+  await frame.getByRole('combobox',{name:'Jump to topic'}).selectOption({label:'Find a place to stay'});
+  await expect(frame.getByRole('heading',{name:'Find a place to stay'})).toBeVisible();
+  await expect(frame.locator('.details.is-open')).toHaveCSS('max-width','100%');
+  await frame.getByRole('button',{name:'Close details'}).click();
+  await frame.locator('.map-node').filter({hasText:'Find a place to stay'}).locator('xpath=following-sibling::button[1]').click();
+  await expect(page.locator('.map-composer textarea')).toHaveValue('Regarding “Find a place to stay”: ');
+  await expect(page.locator('.map-composer textarea')).toBeFocused();
   await page.setViewportSize({width:1440,height:1000});
   const reply=frame.locator('.map-node').filter({hasText:'Find a place to stay'}).locator('xpath=following-sibling::button[1]');
   await reply.click();

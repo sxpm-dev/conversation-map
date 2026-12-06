@@ -1,4 +1,4 @@
-window.branchExamplesRevision = "814f303b777c";
+window.branchExamplesRevision = "01d60b21fa47";
 window.branchExamples = {
   "simple": {
     "title": "A weekend away",

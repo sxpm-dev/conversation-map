@@ -82,7 +82,7 @@ writeFileSync(resolve(out,'data.js'),'window.branchExamplesRevision = '+JSON.str
 for(const file of readdirSync(resolve(root,'site')).filter(name=>name.endsWith('.html'))){
  const path=resolve(root,'site',file);
  let html=readFileSync(path,'utf8').replace(/examples\/simple\.html(?:\?v=[a-f0-9]+)?"/g,'examples/simple.html?v='+revision+'"');
- for(const asset of ['style.css','explorer.js','examples/data.js']){
+ for(const asset of ['style.css','theme.js','explorer.js','examples/data.js']){
   const escaped=asset.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   html=html.replace(new RegExp('(["])'+escaped+'(?:\\?v=[a-f0-9]+)?(")','g'),'$1'+asset+'?v='+hash(readFileSync(resolve(root,'site',asset)))+'$2');
  }
