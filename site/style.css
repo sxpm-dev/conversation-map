@@ -115,7 +115,7 @@
 .inline-attachment svg{color:#b7adff}
 .demo-stage[data-mode=inline] .inline-attachment{gap:8px;margin-bottom:9px}
 .host-composer{padding:13px 14px 10px;border-radius:17px;background:#2e2e2e;border-color:#414141;gap:17px;box-shadow:0 2px 8px #0002}
-.composer-input{display:block;width:100%;min-width:0;min-height:36px;max-height:120px;padding:0;border:0;background:transparent;color:#eceae6;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.composer-input{display:block;width:100%;min-width:0;min-height:36px;max-height:120px;padding:0;border:0;background:transparent;color:#eceae6;font:inherit;font-size:13px;line-height:1.5;resize:none;outline:none;scrollbar-width:thin;scrollbar-color:#555 transparent}
 .composer-input::placeholder{color:#999}
 .host-composer:focus-within{border-color:#777187}
 .host-composer .composer-send{opacity:.45;cursor:default}

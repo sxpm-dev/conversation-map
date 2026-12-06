@@ -79,6 +79,8 @@ test('product site and documentation work on a project Pages URL, including the 
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await page.setViewportSize({width:390,height:844});
   await expect(page.locator('.map-composer textarea')).toBeVisible();
+  await expect(page.locator('.map-composer textarea')).toHaveCSS('resize','none');
+  await expect(page.locator('.inline-composer textarea')).toHaveCSS('resize','none');
   await frame.getByRole('combobox',{name:'Jump to topic'}).selectOption({label:'Find a place to stay'});
   await expect(frame.getByRole('heading',{name:'Find a place to stay'})).toBeVisible();
   await expect(frame.locator('.details.is-open')).toHaveCSS('max-width','100%');
