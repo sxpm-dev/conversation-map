@@ -1,10 +1,13 @@
-import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {build} from 'esbuild';
 import {Graph} from '../packages/core/src/index.ts';
 import {renderTree} from '../src/terminal.ts';
 const root=resolve(import.meta.dirname,'..'),out=resolve(root,'site/examples');
 mkdirSync(out,{recursive:true});
+copyFileSync(resolve(root,'node_modules/highlight.js/LICENSE'),resolve(root,'site/assets/highlight-license.txt'));
+await build({entryPoints:[resolve(root,'scripts/site-highlight.mjs')],outfile:resolve(root,'site/code-highlight.js'),bundle:true,minify:true,format:'iife',legalComments:'inline'});
 const widget=readFileSync(resolve(root,'dist-widget/index.html'),'utf8');
 const examples=[
  {id:'simple',title:'A weekend away',story:'Choose a destination, then plan the train journey. Compare guesthouses while you explore activities and prepare a rainy-day backup.',file:'weekend-demo.json'},
@@ -78,11 +81,17 @@ for(const example of examples){
 const hash=value=>createHash('sha256').update(value).digest('hex').slice(0,12);
 const revision=hash(widget+JSON.stringify(data)+examples.map(example=>readFileSync(resolve(out,example.id+'.html'),'utf8')).join(''));
 writeFileSync(resolve(out,'data.js'),'window.branchExamplesRevision = '+JSON.stringify(revision)+';\nwindow.branchExamples = '+JSON.stringify(data,null,2)+';\n');
+// One header pattern for all public pages. Landing-page links retain same-document scrolling.
+const navLinks=[['index.html#how-it-works','How it works'],['index.html#use-cases','Use cases'],['index.html#integrations','Integrations'],['demo.html','Demo'],['docs.html','User guide'],['developers.html','Developer guide']];
+function headerFor(file){
+ const links=navLinks.map(([href,label])=>'<a href="'+(file==='index.html'&&href.startsWith('index.html#')?href.slice(10):href)+'"'+(file===href?' aria-current="page"':'')+'>'+label+'</a>').join('');
+ return '<header class="top"><div class="wrap nav"><a class="wordmark" href="./"'+(file==='index.html'?' aria-current="page"':'')+'>Conversation Tree<span>.</span></a><nav aria-label="Main navigation">'+links+'<a class="nav-cta" href="docs.html#install">Get started <span aria-hidden="true">↗</span></a></nav></div></header>';
+}
 // Cache-bust every public asset whenever its contents change.
 for(const file of readdirSync(resolve(root,'site')).filter(name=>name.endsWith('.html'))){
  const path=resolve(root,'site',file);
- let html=readFileSync(path,'utf8').replace(/examples\/simple\.html(?:\?v=[a-f0-9]+)?"/g,'examples/simple.html?v='+revision+'"');
- for(const asset of ['style.css','theme.js','explorer.js','examples/data.js']){
+ let html=readFileSync(path,'utf8').replace(/<header class="top">[\s\S]*?<\/header>/,()=>headerFor(file)).replace(/examples\/simple\.html(?:\?v=[a-f0-9]+)?"/g,'examples/simple.html?v='+revision+'"');
+ for(const asset of ['style.css','theme.js','navigation.js','explorer.js','code-highlight.js','examples/data.js']){
   const escaped=asset.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   html=html.replace(new RegExp('(["])'+escaped+'(?:\\?v=[a-f0-9]+)?(")','g'),'$1'+asset+'?v='+hash(readFileSync(resolve(root,'site',asset)))+'$2');
  }

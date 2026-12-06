@@ -9,6 +9,7 @@ on:
       - 'fixtures/**'
       - 'src/terminal.ts'
       - 'scripts/build-site-examples.mjs'
+      - 'scripts/site-highlight.mjs'
       - 'package*.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

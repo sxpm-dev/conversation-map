@@ -17,7 +17,7 @@ test('product site and documentation work on a project Pages URL, including the 
  const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
  try{
   await page.goto(url);
-  await expect(page.getByRole('heading',{name:'Don’t lose the thread in long AI conversations.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Turn long AI chats into a map.'})).toBeVisible();
   await expect(page.frameLocator('#demo-frame').getByRole('button',{name:/Plan a weekend away/})).toBeVisible();
   await page.setViewportSize({width:1440,height:900});
   await expect(page.getByRole('heading',{name:'Memory of a conversation, not memory of a project.'})).toBeVisible();
@@ -43,9 +43,29 @@ test('product site and documentation work on a project Pages URL, including the 
   await page.getByRole('link',{name:'Install Conversation Tree',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Install Conversation Tree',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Your first conversation'})).toBeVisible();
-  await page.goto(url+'developers.html');
+  const expectedNav=await page.getByRole('navigation',{name:'Main navigation'}).locator('a').evaluateAll(links=>links.map(a=>[a.textContent,a.getAttribute('href')]));
+  await expect(page.getByRole('navigation',{name:'On this page'}).locator('a:not([href^="#"])')).toHaveCount(0);
+  await expect(page.locator('#codex .provider-logo')).toBeVisible();
+  await expect(page.locator('#claude .provider-logo')).toBeVisible();
+  await page.getByRole('navigation',{name:'Guides'}).getByRole('link',{name:'Developer guide'}).click();
+  await expect(page).toHaveURL(/developers\.html$/);
+  expect(await page.getByRole('navigation',{name:'Main navigation'}).locator('a').evaluateAll(links=>links.map(a=>[a.textContent,a.getAttribute('href')]))).toEqual(expectedNav);
+  await expect(page.getByRole('navigation',{name:'On this page'}).locator('a:not([href^="#"])')).toHaveCount(0);
+  await page.locator('.docs-contents summary').click();
+  await page.getByRole('navigation',{name:'On this page'}).getByRole('link',{name:'Test: Codex'}).click();
+  await expect(page).toHaveURL(/developers\.html#codex$/);
+  await expect(page.locator('pre code.language-bash .hljs-built_in').first()).toBeVisible();
+  await expect(page.locator('pre code.language-typescript .hljs-keyword').first()).toBeVisible();
+  await expect(page.locator('pre code.language-typescript .hljs-string').first()).toBeVisible();
+  await expect(page.locator('#codex .provider-logo')).toBeVisible();
+  await expect(page.locator('#claude .provider-logo')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Embed in your own chat'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  for(const file of ['index.html','demo.html','privacy.html','terms.html']){
+   await page.goto(url+file);
+   expect(await page.getByRole('navigation',{name:'Main navigation'}).locator('a').allTextContents()).toEqual(expectedNav.map(item=>item[0]));
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  }
   await page.goto(url);
   await page.getByRole('link',{name:'Explore the demo'}).click();
   const frame=page.frameLocator('#demo-frame');
