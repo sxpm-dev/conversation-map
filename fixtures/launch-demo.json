@@ -1,0 +1,122 @@
+[
+  {
+    "id": "1",
+    "conversation": "launch-demo",
+    "node": "launch",
+    "type": "objective",
+    "title": "Ship the new workspace",
+    "userRequest": "Let's ship the workspace once publishing is reliable and the remaining checks pass.",
+    "status": "active",
+    "statusLabel": "Release ready after database check",
+    "checkpointTitle": "Release scope defined",
+    "timestamp": "2026-06-01T09:00:00Z"
+  },
+  {
+    "id": "2",
+    "conversation": "launch-demo",
+    "node": "publish",
+    "parent": "launch",
+    "type": "objective",
+    "title": "Keep published links stable",
+    "userRequest": "Keep the first published link stable, even when two requests arrive together.",
+    "status": "active",
+    "checkpointTitle": "Concurrent publishing scoped",
+    "timestamp": "2026-06-01T09:05:00Z"
+  },
+  {
+    "id": "3",
+    "conversation": "launch-demo",
+    "node": "publish",
+    "type": "decision",
+    "decision": "Publish the revision and permanent link in one transaction.",
+    "checkpointTitle": "Atomic publishing selected",
+    "timestamp": "2026-06-01T09:20:00Z"
+  },
+  {
+    "id": "4",
+    "conversation": "launch-demo",
+    "node": "publish",
+    "type": "status",
+    "status": "blocked",
+    "statusLabel": "Database verification pending",
+    "outcome": "The atomic publication change and regression test are implemented. The test database is unavailable, so integration verification remains open.",
+    "checkpointTitle": "Database connection unavailable",
+    "checks": [
+      {
+        "id": "implementation",
+        "label": "Publication transaction",
+        "status": "completed"
+      },
+      {
+        "id": "unit",
+        "label": "Focused unit tests",
+        "status": "completed"
+      },
+      {
+        "id": "database",
+        "label": "Integration verification",
+        "status": "blocked",
+        "detail": "Test database unavailable."
+      }
+    ],
+    "timestamp": "2026-06-01T10:05:00Z"
+  },
+  {
+    "id": "5",
+    "conversation": "launch-demo",
+    "node": "preview",
+    "parent": "launch",
+    "type": "objective",
+    "title": "Improve preview rendering",
+    "status": "completed",
+    "statusLabel": "Preview fixes verified",
+    "outcome": "Published revisions render consistently in previews. Focused tests passed.",
+    "checkpointTitle": "Preview tests passed",
+    "timestamp": "2026-06-01T10:20:00Z"
+  },
+  {
+    "id": "6",
+    "conversation": "launch-demo",
+    "node": "icons",
+    "parent": "preview",
+    "type": "objective",
+    "title": "Expand the icon catalog",
+    "status": "completed",
+    "statusLabel": "Catalog search implemented",
+    "outcome": "The full supported icon catalog is searchable.",
+    "checkpointTitle": "Icon search verified",
+    "timestamp": "2026-06-01T10:30:00Z"
+  },
+  {
+    "id": "7",
+    "conversation": "launch-demo",
+    "node": "errors",
+    "parent": "launch",
+    "type": "objective",
+    "title": "Make errors actionable",
+    "status": "completed",
+    "statusLabel": "Readable errors shipped",
+    "outcome": "Errors explain the recovery action and include a trace reference.",
+    "checkpointTitle": "Error handling verified",
+    "timestamp": "2026-06-01T11:00:00Z"
+  },
+  {
+    "id": "8",
+    "conversation": "launch-demo",
+    "node": "collab",
+    "parent": "launch",
+    "type": "objective",
+    "title": "Plan real-time collaboration",
+    "status": "pending",
+    "statusLabel": "Awaiting architecture decision",
+    "checkpointTitle": "Collaboration scope captured",
+    "timestamp": "2026-06-01T11:10:00Z"
+  },
+  {
+    "id": "9",
+    "conversation": "launch-demo",
+    "node": "publish",
+    "type": "focus",
+    "timestamp": "2026-06-01T11:30:00Z"
+  }
+]

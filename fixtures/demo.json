@@ -1,0 +1,13 @@
+[
+ {"id":"1","conversation":"demo","type":"objective","node":"A","title":"Fix icon system"},
+ {"id":"2","conversation":"demo","type":"objective","node":"B","title":"Standardize icon sizes","parent":"A"},
+ {"id":"3","conversation":"demo","type":"status","node":"B","status":"completed","outcome":"All icons use a consistent size and alignment."},
+ {"id":"4","conversation":"demo","type":"objective","node":"C","title":"Improve artifacts","parent":"A"},
+ {"id":"5","conversation":"demo","type":"objective","node":"D","title":"Polish artifact previews","parent":"C"},
+ {"id":"6","conversation":"demo","type":"status","node":"D","status":"completed","outcome":"Preview layout and spacing revised."},
+ {"id":"7","conversation":"demo","type":"focus","node":"A"},
+ {"id":"8","conversation":"demo","type":"objective","node":"E","title":"Update icon library","parent":"A"},
+ {"id":"9","conversation":"demo","type":"status","node":"E","status":"pending"},
+ {"id":"10","conversation":"demo","type":"objective","node":"F","title":"Fix renderer","parent":"C"},
+ {"id":"11","conversation":"demo","type":"status","node":"F","status":"blocked","outcome":"Need renderer compatibility information."}
+]

@@ -1,0 +1,42 @@
+{
+  "name": "branch-conversation",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc -b && tsc -p tsconfig.app.json && tsc -p tsconfig.service.json",
+    "build": "tsc -b && cp packages/react/src/style.css packages/react/dist/style.css && vite build && vite build --config vite.widget.config.ts",
+    "start": "node src/server.ts",
+    "dev": "vite --host 127.0.0.1",
+    "cli": "node src/cli.ts",
+    "mcp": "node src/mcp.ts",
+    "plugins:generate": "node src/plugin-config.ts",
+    "test:e2e": "playwright test",
+    "pack:libraries": "npm run build && node scripts/pack-libraries.mjs",
+    "capture:site": "node scripts/capture-site.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "zod": "^4.6.7"
+  }
+}

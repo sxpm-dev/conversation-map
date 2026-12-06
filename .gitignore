@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.branch-data/
+dist-widget/
+integrations/generated/
+release/
+test-results/
+playwright-report/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.DS_Store
+*.local
+*.log
