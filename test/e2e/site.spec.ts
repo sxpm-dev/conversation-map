@@ -17,7 +17,7 @@ test('product site and documentation work on a project Pages URL, including the 
  const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
  try{
   await page.goto(url);
-  await expect(page.getByRole('heading',{name:'Turn long AI chats into a map.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Map your AI conversations.'})).toBeVisible();
   await expect(page.frameLocator('#demo-frame').getByRole('button',{name:/Plan a weekend away/})).toBeVisible();
   await page.setViewportSize({width:1440,height:900});
   await expect(page.getByRole('heading',{name:'Memory of a conversation, not memory of a project.'})).toBeVisible();
