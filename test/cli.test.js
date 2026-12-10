@@ -24,3 +24,10 @@ test('JSONL ignores incomplete final record only',()=>{
  assert.deepEqual(parseTranscript('{"role":"user","text":"hello"}\n{"role":'),[{role:'user',text:'hello'}]);
  assert.throws(()=>parseTranscript('bad\n{}\n'));
 });
+test('companion configuration accepts local origins only',async()=>{
+ const {companionOrigin}=await import('../src/local.ts');
+ assert.equal(companionOrigin('http://127.0.0.1:4731/'),'http://127.0.0.1:4731');
+ assert.equal(companionOrigin('http://localhost:5000'),'http://127.0.0.1:5000');
+ assert.throws(()=>companionOrigin('https://example.invalid'),/local companion/);
+ assert.throws(()=>companionOrigin('http://127.0.0.1:4731/path'),/local companion/);
+});

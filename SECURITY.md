@@ -1,6 +1,6 @@
 # Security and privacy
 
-Conversation Tree is intended for local and host-owned deployment. The native stdio MCP server and terminal use the local journal. The optional HTTP server binds to localhost and requires a bearer token for its API; do not expose it directly to the internet.
+Conversation Tree is intended for local and host-owned deployment. The native stdio MCP server and terminal use the local journal. The optional HTTP server binds to localhost and requires a bearer token for its API; authenticated CLI capture requests are restricted to IPv4 loopback and do not follow redirects; do not expose it directly to the internet.
 
 - Import or track only explicitly authorized transcripts.
 - Store journals with appropriate local permissions. Treat HTML exports and copied prompts as potentially sensitive.

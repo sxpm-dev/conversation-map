@@ -5,6 +5,12 @@ import {Store} from './store.ts';
 import {normalize,extract,continuation,type GraphEvent} from '../packages/core/src/index.ts';
 export const defaultDataDir=(home=homedir())=>{const next=join(home,'.conversation-tree'),legacy=join(home,'.branch-conversation');return existsSync(next)||!existsSync(legacy)?next:legacy};
 export const localDataDir=()=>process.env.CTREE_DATA??process.env.BRANCH_DATA??defaultDataDir();
+export function companionOrigin(value:string){
+ const error=()=>Error('Expected a local companion HTTP origin (127.0.0.1 or localhost)');
+ let url:URL;try{url=new URL(value)}catch{throw error()}
+ if(url.protocol!=='http:'||!['127.0.0.1','localhost'].includes(url.hostname)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw error();
+ url.hostname='127.0.0.1';return url.origin;
+}
 export function localRequest(dir=localDataDir()){
  const store=new Store(dir);
  return async(path:string,method='GET',data?:any):Promise<any>=>{

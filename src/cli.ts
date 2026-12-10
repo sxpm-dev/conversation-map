@@ -4,7 +4,7 @@ import {join} from 'node:path';
 
 import {createInterface} from 'node:readline/promises';
 import {stdin,stdout} from 'node:process';
-import {localRequest,defaultDataDir} from './local.ts';
+import {localRequest,defaultDataDir,companionOrigin} from './local.ts';
 import {Graph,normalize,extract,continuation,type GraphEvent} from '../packages/core/src/index.ts';
 import {renderTree,parseTranscript,terminalText,ascii} from './terminal.ts';
 const [command,...args]=process.argv.slice(2);
@@ -14,7 +14,7 @@ const local=localRequest();
 async function request(path:string,method='GET',data?:unknown){
  if(!path.startsWith('/captures'))return local(path,method,data);
  if(!token)throw Error('Persistent background transcript capture is optional; use watch for serverless capture');
- const r=await fetch(url+'/api'+path,{method,headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
+ const r=await fetch(companionOrigin(url)+'/api'+path,{method,redirect:'error',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
  if(!r.ok)throw Error(await r.text());return r.json();
 }
 async function importFile(id:string,provider:string,path:string){

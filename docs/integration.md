@@ -83,7 +83,7 @@ All endpoints except static UI require `Authorization: Bearer <token>`.
 - DELETE /api/conversations/:id
 - GET /api/events — authenticated server-sent updates
 
-Data defaults to `~/.conversation-tree`; use CTREE_DATA to isolate workspaces. The server listens on localhost by default. Do not expose it directly to the internet.
+Data defaults to `~/.conversation-tree`; use CTREE_DATA to isolate workspaces. The server listens on IPv4 loopback. For persistent capture, the CLI accepts only local HTTP origins (`127.0.0.1` or `localhost`) in `CTREE_URL` (or the legacy `BRANCH_URL`) and does not follow redirects. Do not expose the companion directly to the internet.
 
 ## Install local packages in another project
 
